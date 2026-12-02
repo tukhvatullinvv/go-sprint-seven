@@ -67,9 +67,13 @@ func TestCafeCount(t *testing.T) {
 		handler.ServeHTTP(response, req)
 
 		bodyString := strings.TrimSpace(response.Body.String())
-		fmt.Println(bodyString)
 
-		sliceString := strings.Split(bodyString, ",")
+		var sliceString []string
+		if bodyString == "" {
+			sliceString = []string{}
+		} else {
+			sliceString = strings.Split(bodyString, ",")
+		}
 
 		countResp := len(sliceString)
 		require.Equal(t, v.want, countResp)
@@ -92,14 +96,16 @@ func TestCafeSearch(t *testing.T) {
 		handler.ServeHTTP(response, req)
 
 		bodyString := strings.TrimSpace(response.Body.String())
-		fmt.Println(bodyString)
-
-		stringLow := strings.ToLower(bodyString)
-		if !strings.Contains(stringLow, v.search) {
-			t.Error("incorrect search response")
+		var sliceString []string
+		if bodyString == "" {
+			sliceString = []string{}
+		} else {
+			stringLow := strings.ToLower(bodyString)
+			if !strings.Contains(stringLow, v.search) {
+				t.Errorf("incorrect search response: %s", stringLow)
+			}
+			sliceString = strings.Split(bodyString, ",")
 		}
-
-		sliceString := strings.Split(bodyString, ",")
 		countResp := len(sliceString)
 		require.Equal(t, v.wantCount, countResp)
 	}
